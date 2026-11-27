@@ -60,7 +60,7 @@ val distance by slider("Distance", 0f, 0f, 1f, 0.01f)
 val armLength by slider("Arm length", 100f, 25f, 100f, 5f)
 val armWidth by selectable("Arm width", "Wide", "Slim")
 val brightness by slider("Brightness", 100f, 20f, 100f, 5f)
-var thirdPerson by selectable("Third person", "Replace sword", "Off", selected = "Replace sword")
+val thirdPerson by selectable("Third person", "Replace sword", "Off", selected = "Replace sword")
 
 class KnJson(private val s: String) {
     private var i = 0
@@ -1685,43 +1685,6 @@ fun knifeActive(): Boolean {
     return !held.empty() && appliesTo(held.id()) && clockNanos() - lastDrawn < 250_000_000L
 }
 
-fun espShaderOnSelf(): Boolean {
-    val esp = client.modules().find("EntityESP") ?: return false
-    if (!esp.enabled()) return false
-    var shader = false
-    var self = false
-    for (setting in esp.settings()) {
-        val ref = setting.id()
-        try {
-            val sel = esp.selectable(ref)
-            if (sel.options().any { it.equals("Shader", true) } && sel.selected("Shader")) shader = true
-            if (sel.options().any { it.equals("Self", true) } && sel.selected("Self")) self = true
-        } catch (ex: Exception) {
-        }
-        try {
-            val combo = esp.combo(ref)
-            if (combo.options().any { it.equals("Shader", true) } && combo.has("Shader")) shader = true
-            if (combo.options().any { it.equals("Self", true) } && combo.has("Self")) self = true
-        } catch (ex: Exception) {
-        }
-        try {
-            val box = esp.checkBox(ref)
-            val name = setting.name().lowercase()
-            if (box.value() && name.contains("self")) self = true
-            if (box.value() && name.contains("shader")) shader = true
-        } catch (ex: Exception) {
-        }
-    }
-    return shader && self
-}
-
-fun firstLoadThirdPerson() {
-    if (storage.getBoolean("third_person_checked", false)) return
-    thirdPerson = if (espShaderOnSelf()) "Off" else "Replace sword"
-    storage.put("third_person_checked", true)
-    storage.save()
-}
-
 fun resetAnim() {
     if (!holding) return
     val current = mainAnim ?: return
@@ -1773,11 +1736,6 @@ onEnable {
 }
 
 on<ClientTickEvent> {
-    try {
-        firstLoadThirdPerson()
-    } catch (ex: Exception) {
-        fail(ex)
-    }
     loadStep()
     equipCheck(inventory.held().id())
     if (currentSkin() == null) return@on
