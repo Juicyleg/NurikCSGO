@@ -59,7 +59,7 @@ scripts/
 | Brightness | 100 | Viewmodel brightness |
 | Third person | Replace sword | Redraw the player with the knife, or leave third person untouched |
 
-The Third person option defaults to Off on first load if EntityESP has Shader enabled for yourself, because hiding the player model removes client shader effects from the body.
+Replace sword hides your real player model while redrawing it, so client shader effects on yourself (such as EntityESP Shader on self) will not show on the body. Set Third person to Off if you use those.
 
 Hotkeys: **Inspect key** (default Y) and **Reset key** (unbound by default, snaps the animation back to idle).
 
