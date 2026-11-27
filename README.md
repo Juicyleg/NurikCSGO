@@ -93,8 +93,7 @@ Nursultan scripts run in a sandbox, and custom vertex shaders do not link on cur
 
 ## Credits
 
-- [Temple](https://temple.nz) for the original knife models, animations, textures and sounds
-- Nursultan scripting API documentation at https://docs.nursultan.fun
+- [Temple](https://temple.nz) for the original knife models, animations, textures and sounds (now discontinued)
 
 ## License and disclaimer
 
