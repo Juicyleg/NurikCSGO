@@ -1676,8 +1676,42 @@ fun syncHidden() {
 val reported = HashSet<String>()
 
 fun fail(ex: Exception) {
+    if (ex.message?.contains("not in a world") == true) return
     val text = ex.toString()
     if (reported.add(text)) chat.print("CS Knives error: $text")
+}
+
+var lastSelf: Entity? = null
+
+fun guard(block: () -> Unit) {
+    try {
+        block()
+    } catch (ex: Exception) {
+        fail(ex)
+    }
+}
+
+fun worldCheck() {
+    val me = selfEntity()
+    if (me === lastSelf) return
+    lastSelf = me
+    val old = hiddenSelf
+    hiddenSelf = null
+    if (old != null) {
+        try {
+            if (world.entityHidden(old)) world.showEntity(old)
+        } catch (ex: Exception) {
+        }
+    }
+    textureCache.clear()
+    skinHandles.clear()
+    resourceHandles.clear()
+    warmUp.clear()
+    resourceWarm.clear()
+    holding = false
+    mainAnim = null
+    fadingAnim = null
+    clickWindow = 0
 }
 
 fun knifeActive(): Boolean {
@@ -1725,53 +1759,48 @@ command("skin") {
     }
 }
 
-hotkey("Inspect key", Key.Y) { startInspect() }
+hotkey("Inspect key", Key.Y) { guard { startInspect() } }
 
-hotkey("Reset key", Key.UNKNOWN) { resetAnim() }
+hotkey("Reset key", Key.UNKNOWN) { guard { resetAnim() } }
 
 onEnable {
     holding = false
     mainAnim = null
     fadingAnim = null
+    lastSelf = null
 }
 
 on<ClientTickEvent> {
-    loadStep()
-    equipCheck(inventory.held().id())
-    if (currentSkin() == null) return@on
-    if (clickWindow > 0) {
-        clickWindow--
-        if (holding && player.swinging()) {
-            clickWindow = 0
-            startSwing()
+    guard {
+        worldCheck()
+        loadStep()
+        equipCheck(inventory.held().id())
+        if (currentSkin() != null && clickWindow > 0) {
+            clickWindow--
+            if (holding && player.swinging()) {
+                clickWindow = 0
+                startSwing()
+            }
         }
     }
 }
 
 on<KeyEvent> { e ->
-    if (e.key() == Key.MOUSE_1 && e.pressed()) clickWindow = 2
+    guard { if (e.key() == Key.MOUSE_1 && e.pressed()) clickWindow = 2 }
 }
 
 on<AttackEvent> {
-    onHit()
+    guard { onHit() }
 }
 
 on<RenderItemEvent> { e ->
-    if (e.arm() == Arm.RIGHT && knifeActive()) e.scale(0.0001f, 0.0001f, 0.0001f)
+    guard { if (e.arm() == Arm.RIGHT && knifeActive()) e.scale(0.0001f, 0.0001f, 0.0001f) }
 }
 
 on<Render3DEvent> { e ->
     wantHidden = false
-    try {
-        renderKnife(e)
-    } catch (ex: Exception) {
-        fail(ex)
-    }
-    try {
-        syncHidden()
-    } catch (ex: Exception) {
-        fail(ex)
-    }
+    guard { renderKnife(e) }
+    guard { syncHidden() }
 }
 
-on<Render2DEvent> { e -> warmTextures(e) }
+on<Render2DEvent> { e -> guard { warmTextures(e) } }
