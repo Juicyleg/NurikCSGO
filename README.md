@@ -146,16 +146,7 @@ Create a folder under `assets/knives/custom/<name>/` containing:
 
 The folder name appears in the Skin Changer's Model list after a reload.
 
-## How it works
-
-Nursultan scripts run in a sandbox, and custom vertex shaders do not link on current clients. The script therefore uses fragment only shaders on the built in vertex stage and projects the geometry on the CPU. The finish and chams shader lives in `assets/knives/shaders/knife_fx.fsh`. Per pixel normals are packed into the vertex colour, and the view ray is rebuilt from the screen position so effects stay fixed to the screen. Scripts cannot render to offscreen buffers, so the hand shader uses the depth buffer as its mask. The viewmodel is drawn first, so the glow can never cover it. Each visible cube, split along its texture cutouts using the small `.mask` files next to the knife textures, is projected to its exact screen silhouette. A first pass writes the distance to that silhouette into depth, which keeps only the nearest edge at every pixel. A second pass shades only that winner, giving one seamless glow and a 1.5 pixel outline around the combined shape. The trail is drawn in its own pass behind the viewmodel: for every frame step, each visible part of the knife and arms fills the exact outline it swept between the two frames, so the trail is a shadow of the real model shape. Each pixel is drawn once with the most recent time it was covered, so it fades evenly with age, and a thin anti-aliased edge keeps it smooth. Edges hidden inside neighbouring cubes are skipped to keep the work small. If a shader fails to compile on your GPU, the script prints the error in chat and draws without that effect. The menu is drawn with Nursultan's 2D renderer: a blurred backdrop, Temple's glass palette and a small rim-light shader (`gui_glass.fsh`) for the liquid glass edge. Knife previews are real renders through the same knife shader, drawn during the world render into gaps left in the menu's 2D layers, so they show the actual finish and chams. Card previews are built once per knife and kept as a still, and only the editor preview animates. Screen space chams effects are scaled to the preview box so they look the same size on the knife as they do in game. Pre-rendered images in `assets/knives/gui/thumbs` are used only if the shader is unavailable. Bedrock geometry and animation files are parsed in Kotlin, and viewmodel vertices are built per frame relative to the camera.
-
 ## Credits
 
 - [Temple](https://temple.nz) for the original knife models, animations, textures and sounds
-- Temple's Modern click GUI for the menu style, and Lucide icons (ISC license, see `assets/knives/gui/ICONS_LICENSE.txt`)
-- Nursultan scripting API documentation at https://docs.nursultan.fun
-
-## License and disclaimer
-
-The bundled models, animations, textures and sounds originate from Temple and remain subject to the license of that project. Check the upstream repository before redistributing. This project is not affiliated with Temple or Nursultan.
+- Temple's Modern click GUI for the menu style, and Lucide icons
